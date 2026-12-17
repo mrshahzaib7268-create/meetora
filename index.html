@@ -175,7 +175,7 @@
 
     <section class="steps section"><div class="section-label">05 — SIMPLE BY DESIGN</div><h2>Your next story is<br><em>three steps away.</em></h2><div class="step-grid"><article><span>01</span><h3>Say hello</h3><p>Share a few details in the registration form.</p></article><article><span>02</span><h3>Get the details</h3><p>Our team will reach out with updates and relevant event information.</p></article><article><span>03</span><h3>Show up & connect</h3><p>Join the experience and see where the day takes you.</p></article></div></section>
 
-    <section class="join section" id="join"><div class="join-copy"><div class="section-label">06 — YOUR CIRCLE STARTS HERE</div><h2>Make room for<br><em>something new.</em></h2><p>Register your interest and take the first step towards new people, fresh experiences and memorable moments.</p><div class="contact-card"><span>HAVE A QUESTION?</span><strong>0370 1001262</strong><a href="https://wa.me/923701001262" target="_blank" rel="noopener">Chat with the Meetora team ↗</a></div><p class="privacy"><strong>Your details stay purposeful.</strong><br>We use your information to respond to your enquiry and share relevant Meetora event updates. CNIC is optional — please leave it blank unless we confirm a genuine need.</p></div>
+    <section class="join section" id="join"><div class="join-copy"><div class="section-label">06 — YOUR CIRCLE STARTS HERE</div><h2>Make room for<br><em>something new.</em></h2><p>Register your interest and take the first step towards new people, fresh experiences and memorable moments.</p><div class="contact-card"><span>HAVE A QUESTION?</span><strong>0370 1001262</strong><a href="https://wa.me/923701001262" target="_blank" rel="noopener">Chat with the Meetora team ↗</a></div><p class="privacy"><strong>Your details stay purposeful.</strong><br>We use your information to respond to your enquiry and share relevant Meetora event updates. CNIC is optional and is never included in the registration email. Please leave it blank unless our team confirms a genuine need.</p></div>
       <form id="meetoraForm"><div class="form-top"><span>MEETORA COMMUNITY</span><h3>Join the guest list.</h3><p>Tell us a little about yourself.</p></div><div class="fields">
         <label>Full name *<input name="name" required autocomplete="name" placeholder="Your full name"></label>
         <label>Contact number *<input name="contact" required type="tel" autocomplete="tel" placeholder="03XX XXXXXXX"></label>
@@ -203,31 +203,54 @@ if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-moti
   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}}),{threshold:.12});
   document.querySelectorAll('.reveal-ready').forEach(el=>observer.observe(el));
 }
-// Prepare the registration details in WhatsApp for the visitor to review and send.
-const WHATSAPP_NUMBER='923701001262';
-document.getElementById('meetoraForm').addEventListener('submit',event=>{
+// Send registration details to the Meetora inbox through FormSubmit.
+// The optional CNIC field is intentionally excluded from the payload.
+const FORM_ENDPOINT='https://formsubmit.co/ajax/meetoraevent@gmail.com';
+const form=document.getElementById('meetoraForm');
+const submitButton=form.querySelector('button[type="submit"]');
+form.addEventListener('submit',async event=>{
   event.preventDefault();
-  const form=event.currentTarget;
   const status=document.getElementById('status');
   if(!form.reportValidity())return;
   const raw=Object.fromEntries(new FormData(form).entries());
-  const message=[
-    'Hello Meetora! I would like to register for an event.',
-    '',
-    '*Name:* '+(raw.name||''),
-    '*Contact number:* '+(raw.contact||''),
-    '*WhatsApp number:* '+(raw.active_number||''),
-    '*City:* '+(raw.city||''),
-    '*Area / locality:* '+(raw.address||''),
-    '*Purpose for joining:* '+(raw.purpose||''),
-    '*How they heard about Meetora:* '+(raw.source||''),
-    '',
-    'Please share the upcoming event details. Thank you!'
-  ].join('\n');
-  const whatsappUrl='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);
-  status.textContent='Opening WhatsApp with your details. Please review the message and press Send to complete your registration.';
-  status.style.color='#2f8b65';
-  window.open(whatsappUrl,'_blank','noopener,noreferrer');
+  const payload={
+    name:raw.name||'',
+    contact:raw.contact||'',
+    active_number:raw.active_number||'',
+    city:raw.city||'',
+    address:raw.address||'',
+    purpose:raw.purpose||'',
+    source:raw.source||'',
+    _subject:'New Meetora registration',
+    _template:'table',
+    _url:window.location.href,
+    _honey:''
+  };
+  submitButton.disabled=true;
+  const originalButton=submitButton.innerHTML;
+  submitButton.textContent='Sending registration…';
+  status.textContent='Sending your registration to Meetora. Please wait.';
+  status.style.color='#b18b50';
+  try{
+    const response=await fetch(FORM_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    const result=await response.json();
+    if(String(result.success).toLowerCase()!=='true'){
+      throw new Error(result.message||'The email service has not been activated yet. Please try again later or contact Meetora on WhatsApp.');
+    }
+    status.textContent='Thank you! Your registration has been submitted to Meetora. Our team will contact you soon.';
+    status.style.color='#2f8b65';
+    form.reset();
+  }catch(error){
+    status.textContent='We could not submit your registration: '+(error.message||'Please try again or contact us on WhatsApp.');
+    status.style.color='#b45345';
+  }finally{
+    submitButton.disabled=false;
+    submitButton.innerHTML=originalButton;
+  }
 });
 </script>
 </body></html>
