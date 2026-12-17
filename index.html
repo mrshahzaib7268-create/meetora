@@ -88,6 +88,47 @@
 .hero-visual{background-image:none!important}
 .hero-photo{background-image:url('/1.png')!important}
 
+
+
+/* Consistent premium frames for every Meetora activity photograph */
+.hero-visual{
+  box-sizing:border-box;
+  border:1px solid #d7b779;
+  padding:10px;
+  background:none!important;
+  overflow:hidden;
+}
+.hero-visual .hero-photo{
+  inset:10px!important;
+  border:1px solid #d7b77955;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+}
+.photo-card{
+  box-sizing:border-box;
+  min-width:0;
+  min-height:0;
+  padding:8px;
+  border:1px solid #d7b779;
+  background:#171020;
+}
+.photo-card .photo-sprite{
+  inset:8px!important;
+  border:1px solid #d7b77955;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+}
+.photo-card:after{inset:8px!important}
+.photo-card .card-overlay{left:24px;right:20px;bottom:26px}
+@media(max-width:680px){
+  .photo-card{padding:6px}
+  .photo-card .photo-sprite{inset:6px!important}
+  .photo-card:after{inset:6px!important}
+  .photo-card .card-overlay{left:14px;right:12px;bottom:18px}
+}
+
 </style>
 </head>
 <body>
